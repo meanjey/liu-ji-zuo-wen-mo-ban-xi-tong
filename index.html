@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>六级作文模板系统</title>
+<style>
+:root{
+--bg:#ffffff; --ink:#111111; --sub:#5c5c5c; --faint:#8a8a8a;
+--line:#dcdcdc; --line2:#eeeeee; --soft:#f4f4f4; --soft2:#e9e9e9;
+--tagbg:#111111; --tagink:#ffffff;
+color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0e0e0e; --ink:#f2f2f2; --sub:#b0b0b0; --faint:#7d7d7d;
+--line:#3a3a3a; --line2:#262626; --soft:#1d1d1d; --soft2:#2a2a2a;
+--tagbg:#f2f2f2; --tagink:#0e0e0e;
+}
+}
+* { box-sizing: border-box;}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+font-size:16px; line-height:1.65;
+-webkit-text-size-adjust:100%;
+padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+}
+main{ max-width:720px; margin:0 auto; padding:14px 14px 40px;}
+button{ font:inherit; cursor:pointer;}
+.en{ font-family:Georgia,"Times New Roman","Songti SC",serif;}
+
+/* 一级页签 */
+.tabs{ display:flex; gap:8px; margin-bottom:12px;}
+.tab{
+flex:1; min-height:48px; padding:8px 4px;
+background:var(--bg); color:var(--faint);
+border:1.5px solid var(--line); border-radius:10px;
+font-size:16px; font-weight:600;
+}
+.tab[aria-selected="true"]{ background:var(--tagbg); color:var(--tagink); border-color:var(--tagbg);}
+section[hidden]{ display:none!important;}
+
+/* 通用卡片 */
+.card{ border:1.5px solid var(--line); border-radius:12px; padding:16px; margin-bottom:12px;}
+.card h3{ margin:0 0 8px; font-size:18px;}
+.card p{ margin:0 0 8px;}
+.card p:last-child{ margin-bottom:0;}
+.banner{
+background:var(--tagbg); color:var(--tagink);
+border-radius:12px; padding:14px 16px; margin-bottom:14px;
+font-weight:700; font-size:16px;
+}
+.banner .small{ display:block; font-weight:400; font-size:14px; opacity:.85; margin-top:2px;}
+.steptag{
+display:inline-block; background:var(--tagbg); color:var(--tagink);
+font-size:13px; font-weight:700; padding:2px 10px; border-radius:6px; margin-bottom:10px;
+}
+.graytag{
+display:inline-block; background:var(--soft2); color:var(--ink);
+font-size:13px; font-weight:700; padding:2px 10px; border-radius:6px; margin-bottom:10px;
+}
+
+/* 模板句卡 */
+.tplbar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+.switch{
+display:inline-flex; align-items:center; gap:10px;
+min-height:44px; padding:6px 6px 6px 14px;
+background:var(--bg); border:1.5px solid var(--line); border-radius:999px;
+font-weight:700; font-size:15px; color:var(--ink);
+}
+.switch .track{ width:46px; height:26px; border-radius:999px; background:var(--soft2); position:relative; flex:none; transition:background.15s;}
+.switch .track::after{
+content:""; position:absolute; top:3px; left:3px; width:20px; height:20px;
+border-radius:50%; background:var(--bg); border:1.5px solid var(--line); transition:left.15s;
+}
+.switch[aria-pressed="true"] .track{ background:var(--tagbg);}
+.switch[aria-pressed="true"] .track::after{ left:21px; background:var(--tagink); border-color:var(--tagink);}
+.paratabs{ display:flex; gap:8px; margin-bottom:14px;}
+.paratab{
+flex:1; min-height:44px;
+background:var(--bg); color:var(--sub);
+border:1.5px solid var(--line); border-radius:10px; font-weight:700; font-size:15px;
+}
+.paratab[aria-selected="true"]{ background:var(--tagbg); color:var(--tagink); border-color:var(--tagbg);}
+.sent{ border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px;}
+.sent.alt{ border:1.5px dashed var(--ink);}
+.sent.alt .slabel{ color:var(--ink);}
+.sent .slabel{ font-size:13px; font-weight:800; color:var(--sub); margin-bottom:6px;}
+.sent .en{ font-size:17.5px; font-weight:700; line-height:1.55; margin:0 0 8px;}
+.sent .zh{ font-size:15px; color:var(--sub); margin:0; line-height:1.6;}
+.ph-inline{ display:inline-block; background:var(--tagbg); color:var(--tagink); font-weight:800; font-size:1.05em; line-height:1.35; border-radius:6px; padding:2px 8px; white-space:normal; overflow-wrap:anywhere; vertical-align:baseline;}
+.notes{ margin-top:10px; background:var(--soft); border-radius:8px; padding:10px 12px;}
+.note{ display:flex; gap:8px; align-items:flex-start; font-size:14.5px; line-height:1.6; padding:3px 0;}
+.note .ntag{
+flex:none; background:var(--tagbg); color:var(--tagink);
+font-size:12px; font-weight:800; padding:1px 8px; border-radius:5px; margin-top:2px;
+}
+.enonly .sent .zh,.enonly .sent .notes,.enonly .sent .gloss{ display:none;}
+.enonly .sent .en{ margin-bottom:0;}
+
+/* 填好的例子 */
+.exrow{ border-top:1px solid var(--line2); padding:12px 0;}
+.exrow:first-of-type{ border-top:none; padding-top:2px;}
+.exname{ font-weight:800; font-size:16px; margin-bottom:4px;}
+.extopic{ font-size:14.5px; color:var(--sub); margin:0 0 8px;}
+.exen{ font-family:Georgia,"Times New Roman","Songti SC",serif; font-size:15.5px; line-height:1.65; margin:0 0 6px;}
+.exen .ph-inline{ white-space:normal; overflow-wrap:anywhere;}
+.exen:last-of-type{ margin-bottom:0;}
+.exnote{ font-size:14.5px; color:var(--sub); margin:6px 0 0;}
+
+/* XX 填法 */
+.clsrow{ border-top:1px solid var(--line2); padding:12px 0;}
+.clsrow:first-of-type{ border-top:none; padding-top:2px;}
+.clsname{ font-weight:800; font-size:16px; margin-bottom:8px;}
+.chips{ display:flex; flex-wrap:wrap; gap:6px;}
+.chip{
+border:1px solid var(--line); border-radius:999px; padding:3px 10px;
+font-size:14px; background:var(--bg); max-width:100%; overflow-wrap:anywhere;
+}
+.chip b{ font-weight:800;}
+.formula{
+background:var(--soft); border-radius:10px; padding:12px 14px;
+font-size:16px; line-height:1.7; margin-bottom:12px; overflow-wrap:anywhere;
+}
+.formula .en{ font-weight:700;}
+
+/* 分页器 */
+.pager{ display:flex; align-items:center; gap:10px; margin-top:16px;}
+.pager button{
+flex:1; min-height:48px;
+background:var(--bg); color:var(--ink);
+border:1.5px solid var(--ink); border-radius:10px; font-weight:700; font-size:16px;
+}
+.pager button:disabled{ opacity:.3; cursor:default;}
+.pager .pageno{ min-width:64px; text-align:center; font-weight:700; color:var(--sub); font-size:15px;}
+
+/* 速记 */
+.progress{ height:8px; background:var(--soft2); border-radius:999px; overflow:hidden; margin-bottom:14px;}
+.progress i{ display:block; height:100%; background:var(--tagbg); width:0; transition:width.2s;}
+.memo-zh{ font-size:17px; font-weight:700; line-height:1.6; margin:0 0 12px;}
+.memo-hint{
+background:var(--soft); border-radius:10px; padding:12px 14px; margin-bottom:12px;
+font-family:Georgia,"Times New Roman",serif; font-size:17px; font-weight:700;
+letter-spacing:.14em; line-height:1.9; overflow-wrap:anywhere;
+}
+.memo-hint .hlab{ display:block; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:13px; font-weight:800; color:var(--sub); letter-spacing:0; margin-bottom:4px;}
+.memo-answer{
+border:1.5px dashed var(--line); border-radius:12px; padding:16px; margin-bottom:12px;
+min-height:96px; display:flex; align-items:center; justify-content:center; text-align:center;
+cursor:pointer; width:100%; background:var(--bg); color:var(--ink);
+}
+.memo-answer .covered{ color:var(--faint); font-weight:700; font-size:16px;}
+.memo-answer .en{ font-size:18px; font-weight:700; line-height:1.6; text-align:left;}
+.bigbtn{
+width:100%; min-height:52px; margin-bottom:12px;
+background:var(--tagbg); color:var(--tagink); border:1.5px solid var(--tagbg);
+border-radius:10px; font-weight:800; font-size:17px;
+}
+.field{ margin-bottom:14px;}
+.field label{ display:block; font-weight:800; font-size:15px; margin-bottom:6px;}
+.field textarea{
+width:100%; padding:10px 12px; font:inherit; font-size:16px; line-height:1.6;
+border:1.5px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink);
+min-height:180px; resize:vertical;
+}
+.dict-result{ font-size:15px; font-weight:700; margin:0 0 10px;}
+.dict-orig p.body{ font-family:Georgia,"Times New Roman","Songti SC",serif; font-size:16.5px; line-height:1.75; margin:0 0 10px;}
+.dict-orig u.fill{ background:var(--tagbg); color:var(--tagink); font-weight:800; font-size:1.05em; line-height:1.35; border-radius:6px; padding:2px 8px; text-decoration:none;}
+.rowbtns{ display:flex; gap:8px;}
+.rowbtns button{
+flex:1; min-height:48px;
+background:var(--bg); color:var(--ink);
+border:1.5px solid var(--ink); border-radius:10px; font-weight:700; font-size:15px;
+}
+.gloss{ font-size:13.5px; color:var(--faint); margin:8px 0 0; line-height:1.6;}
+.fillnote{ margin-top:12px; background:var(--soft); border-radius:8px; padding:10px 12px; font-size:14.5px; line-height:1.65;}
+.fillnote .filltitle{ font-weight:800; font-size:14.5px; margin-bottom:6px;}
+.fillnote p{ margin:0 0 6px;}
+.fillnote p:last-child{ margin-bottom:0;}
+.casehead{ font-size:15.5px; font-weight:700; line-height:1.6; margin:0 0 12px;}
+.casetag{ display:inline-block; background:var(--tagbg); color:var(--tagink); font-size:13px; font-weight:800; padding:2px 10px; border-radius:6px; margin-right:8px;}
+.memo-vocab{ font-size:14px; color:var(--sub); line-height:1.6; margin:0 0 4px; min-height:22px;}
+</style>
+</head>
+<body>
+<main>
+
+<div class="tabs" role="tablist" aria-label="作文题型">
+<button class="tab" role="tab" aria-selected="true" data-tab="muban">万能模板</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="suji">速记</button>
+</div>
+
+<!-- ============ 万能模板 ============ -->
+<div id="panel-muban">
+<div class="banner">全文就这一套模板，第二、三段永远照抄。要动的只有 XX 和第一段——怎么改都标在模板里面了。</div>
+
+<div class="tplbar">
+<span style="font-weight:800;font-size:16px">万能模板 · 全文</span>
+<button class="switch" data-enonly aria-pressed="false">只看英文<span class="track"></span></button>
+</div>
+<div class="paratabs" role="tablist" aria-label="段落">
+<button class="paratab" aria-selected="true" data-para="1">第一段 · 引出</button>
+<button class="paratab" aria-selected="false" data-para="2">第二段 · 三个理由</button>
+<button class="paratab" aria-selected="false" data-para="3">第三段 · 呼吁行动</button>
+</div>
+
+<div class="parawrap" data-para-panel="1">
+<p class="casehead"><span class="casetag">情况一</span>品质题、选择 / 平衡题：下面第 1、2 句照抄，只填 XX。</p>
+<div class="sent">
+<div class="slabel">第 1 句 · 引出话题</div>
+<p class="en">Nowadays, people are increasingly aware of the importance of young people and social harmony, and <span class="ph-inline">XX</span> plays a crucial role in their development in modern China.</p>
+<p class="zh">如今，人们越来越意识到青年与社会和谐的重要性，XX 在现代中国的发展中起着关键作用。</p>
+<p class="gloss">生词：increasingly 越来越地 · aware of 意识到 · importance 重要性 · harmony 和谐 · crucial 关键的 · role 作用 · development 发展</p>
+<div class="fillnote">
+<div class="filltitle">↑ XX 就填在这里，全文 3 处 XX 填同一个，按题型选：</div>
+<p><b>品质 / 能力题</b>：直接抄题干名词。例：<span class="en">the writing ability</span>（写作能力）、<span class="en">innovation</span>（创新）、<span class="en">respect for others</span>（尊重他人）、<span class="en">a sense of responsibility</span>（责任感）</p>
+<p><b>关系题</b>（问如何处理 A 和 B 的关系）：三选一——<span class="en">mutual trust between A and B</span>（A 与 B 之间的相互信任）；把 trust 换成 respect（尊重）或 understanding（理解）也行</p>
+<p><b>选择题</b>：<span class="en">making a proper choice between A and B</span>（在 A 与 B 之间作出合适的选择；proper 合适的，choice 选择）</p>
+<p><b>平衡题</b>：<span class="en">keeping a proper balance between A and B</span>（在 A 与 B 之间保持平衡；balance 平衡）</p>
+<p>A、B 直接抄题干。图画题看懂图在夸什么品质，按品质题填，XX 填那个品质。</p>
+</div>
+</div>
+<div class="sent">
+<div class="slabel">第 2 句 · 点明热度</div>
+<p class="en">This topic has attracted much attention recently.</p>
+<p class="zh">这个话题最近引起了很多关注。</p>
+<p class="gloss">生词：topic 话题 · attract 吸引 · attention 注意、关注 · recently 最近</p>
+</div>
+<p class="casehead"><span class="casetag">情况二</span>图表题、标题表态题：第 1、2 句整段扔掉，换成下面对应的替换段（是哪种题就用哪个）。</p>
+<div class="sent alt">
+<div class="slabel">情况二 · 图表题：第一段整段换成这两句</div>
+<p class="en">As is illustrated in the graph, the <span class="ph-inline">percentage / number</span> of <span class="ph-inline">XX</span> <span class="ph-inline">increased / decreased</span> from <span class="ph-inline">__</span> to <span class="ph-inline">__</span> between <span class="ph-inline">__</span> and <span class="ph-inline">__</span>.</p>
+<p class="en">From my point of view, the above figures show a clear tendency and present <span class="ph-inline">题干加粗的主题词</span>.</p>
+<p class="zh">如图所表明的，XX 的百分比 / 数量在 __ 年到 __ 年间从 __ 涨 / 跌到 __。在我看来，上面的数字显示出一个明显的趋势，并呈现了（题干加粗的主题词）。</p>
+<p class="gloss">生词：illustrated 表明、展示 · graph 图表 · percentage 百分比 · increase 上升 · decrease 下降 · figures 数字 · tendency 趋势 · present 呈现</p>
+<div class="fillnote">
+<div class="filltitle">这里的 XX 和后面不一样，别填错：</div>
+<p>这两句里的 XX 填<b>图表对象本身</b>，比如 <span class="en">urban population</span>（城镇人口）。数字带不带 %、有没有 million（百万），照图抄，中间怎么弯不用管。第二句的主题词直接抄题干里加粗的那个词组。</p>
+<p>换完第一段，第二、三段照抄，那里的 XX 全部填 <span class="en"><b>this tendency</b></span>（这种趋势）。</p>
+<p><b>饼图</b>：没有时间变化，只写分布：<span class="en">the percentage of XX is __</span>（XX 的百分比是 __），一句描完即可。</p>
+</div>
+</div>
+<div class="sent alt">
+<div class="slabel">情况二 · 标题表态题：第一段整段换成这样</div>
+<p class="en">【照抄标题】<br />In my opinion, the answer is yes. 【照抄题干给的参考句】<br />The awareness that <span class="ph-inline">we should not … / we should reasonably …</span> deserves due attention.</p>
+<p class="zh">（先把题目给的标题抄在最上面）在我看来，答案是肯定的。（题干给的参考句照抄）我们不应该…… / 我们应该合理地……，这种意识值得应有的关注。</p>
+<p class="gloss">生词：opinion 看法 · awareness 意识 · deserve 值得 · due 应有的 · addicted to 对……上瘾 · reasonably 合理地</p>
+<div class="fillnote">
+<div class="filltitle">照着填，别漏最后一句：</div>
+<p>顺着题干说 yes，别硬刚。最后一句按题目填，比如科技成瘾：<span class="en">we should not be addicted to technology</span>（我们不应该沉迷于科技）；科技让人变懒：<span class="en">we should reasonably use technology</span>（我们应该合理使用科技）。</p>
+<p>写完直接接第二段，第二、三段的 XX 全部填 <span class="en"><b>this awareness</b></span>（这种意识）。</p>
+</div>
+</div>
+</div>
+
+<div class="parawrap" data-para-panel="2" hidden>
+<div class="sent">
+<div class="slabel">第 3 句 · 总起</div>
+<p class="en"><span class="ph-inline">XX</span> is important for three reasons.</p>
+<p class="zh">XX 重要，有三个理由。</p>
+<div class="fillnote"><div class="filltitle">这里的 XX 和第一段填同一个：</div>
+<p>品质 / 选择 / 平衡题就填第一段那个词（句首首字母大写）；图表题填 <span class="en"><b>This tendency</b></span>（这种趋势），表态题填 <span class="en"><b>This awareness</b></span>（这种意识）。</p></div>
+</div>
+<div class="sent">
+<div class="slabel">第 4 句 · 理由一：对自己好</div>
+<p class="en">First, it can improve our performance in study and work and help us achieve better results in our daily life.</p>
+<p class="zh">第一，它能提升我们学习和工作的表现，帮我们在日常生活中取得更好的成绩。</p>
+<p class="gloss">生词：improve 提高 · performance 表现 · achieve 取得 · results 成果 · daily 日常的</p>
+</div>
+<div class="sent">
+<div class="slabel">第 5 句 · 理由二：对社会好</div>
+<p class="en">Second, it can increase the productivity of society and make our society more harmonious and stable.</p>
+<p class="zh">第二，它能提高社会生产力，让社会更和谐稳定。</p>
+<p class="gloss">生词：increase 增加 · productivity 生产力 · harmonious 和谐的 · stable 稳定的</p>
+</div>
+<div class="sent">
+<div class="slabel">第 6 句 · 理由三：没它要吃亏</div>
+<p class="en">Finally, if we fail to recognize its importance, we will pay a heavy price sooner or later.</p>
+<p class="zh">最后，如果我们认识不到它的重要性，迟早要付出沉重代价。</p>
+<p class="gloss">生词：fail to 未能 · recognize 认识到 · heavy price 沉重代价 · sooner or later 迟早</p>
+<div class="notes"><div class="note"><span class="ntag">记法</span><span>第二段就记三点：对自己好、对社会好、没它要吃亏。</span></div></div>
+</div>
+</div>
+
+<div class="parawrap" data-para-panel="3" hidden>
+<div class="sent">
+<div class="slabel">第 7 句 · 总结 + 呼吁</div>
+<p class="en">In short, <span class="ph-inline">XX</span> is really important, and we must take concrete action to develop it as soon as possible.</p>
+<p class="zh">总之，XX 真的很重要，我们必须尽快采取具体行动来促进它。</p>
+<p class="gloss">生词：in short 总之 · concrete 具体的 · action 行动 · develop 促进、发展 · as soon as possible 尽快</p>
+<div class="fillnote"><div class="filltitle">这里的 XX 还是和第一段填同一个</div>
+<p>图表题填 <span class="en"><b>this tendency</b></span>，表态题填 <span class="en"><b>this awareness</b></span>，其余题型填第一段那个词。</p></div>
+</div>
+<div class="sent">
+<div class="slabel">第 8 句 · 政府怎么做</div>
+<p class="en">The government should make proper policies and use the media to help everyone understand its importance.</p>
+<p class="zh">政府应该制定合适的政策，并利用媒体让大家理解它的重要性。</p>
+<p class="gloss">生词：government 政府 · proper 合适的 · policies 政策 · media 媒体</p>
+</div>
+<div class="sent">
+<div class="slabel">第 9 句 · 学校怎么做</div>
+<p class="en">Schools should also provide open courses for students.</p>
+<p class="zh">学校也应该为学生开设公开课。</p>
+<p class="gloss">生词：provide 提供 · courses 课程</p>
+</div>
+<div class="sent">
+<div class="slabel">第 10 句 · 收尾</div>
+<p class="en">The sooner we take action, the more benefits we will get in the future.</p>
+<p class="zh">行动越早，将来收获越多。</p>
+<p class="gloss">生词：benefits 好处、收益 · future 未来</p>
+</div>
+</div>
+
+</div>
+
+<!-- ============ 速记 ============ -->
+<div id="panel-suji" hidden>
+<div class="banner">一句一句过：先看中文和首字母，自己默念，再点开对答案。
+<span class="small">全篇 10 句，就是「万能模板」页签里那套。过完一遍，用下面的默写自查整篇默写。</span></div>
+
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
+<span style="font-weight:800;font-size:16px" id="memoStep">第 1 句 / 共 10 句</span>
+<span style="font-size:14px;color:var(--sub)" id="memoPara">第一段</span>
+</div>
+<div class="progress"><i id="memoBar"></i></div>
+<p class="memo-zh" id="memoZh"></p>
+<div class="memo-hint"><span class="hlab">首字母提示</span><span id="memoHint"></span></div>
+<button class="memo-answer" id="memoAnswer" aria-label="点开揭晓答案">
+<span class="covered" id="memoCovered">点这里揭晓英文原句</span>
+<span class="en" id="memoEn" hidden></span>
+</button>
+<p class="memo-vocab" id="memoVocab"></p>
+<div class="pager">
+<button id="memoPrev">← 上一句</button>
+<span class="pageno" id="memoNo">1 / 10</span>
+<button id="memoNext">下一句 →</button>
+</div>
+</div>
+
+<div class="card">
+<span class="steptag">默写自查</span>
+<p style="font-size:15px;color:var(--sub)">10 句都过完后，在这里凭记忆整篇默写（XX 就写 XX），写完点「对答案」看对上了多少。</p>
+<div class="field">
+<label for="dictInput">默写区</label>
+<textarea id="dictInput" placeholder="Nowadays, people are increasingly aware of …" autocomplete="off"></textarea>
+</div>
+<p class="dict-result" id="dictResult" hidden></p>
+<div class="rowbtns">
+<button id="dictCheck">对答案</button>
+<button id="dictToggle" aria-expanded="false">看原文</button>
+<button id="dictClear">清空重写</button>
+</div>
+<div class="dict-orig" id="dictOrig" hidden style="margin-top:14px">
+<p class="body">Nowadays, people are increasingly aware of the importance of young people and social harmony, and <u class="fill">XX</u> plays a crucial role in their development in modern China. This topic has attracted much attention recently.</p>
+<p class="body"><u class="fill">XX</u> is important for three reasons. First, it can improve our performance in study and work and help us achieve better results in our daily life. Second, it can increase the productivity of society and make our society more harmonious and stable. Finally, if we fail to recognize its importance, we will pay a heavy price sooner or later.</p>
+<p class="body">In short, <u class="fill">XX</u> is really important, and we must take concrete action to develop it as soon as possible. The government should make proper policies and use the media to help everyone understand its importance. Schools should also provide open courses for students. The sooner we take action, the more benefits we will get in the future.</p>
+</div>
+</div>
+</div>
+
+</main>
+<script>
+(function(){
+"use strict";
+
+/* 一级页签 */
+var tabs = document.querySelectorAll(".tab");
+tabs.forEach(function(tab){
+tab.addEventListener("click", function(){
+tabs.forEach(function(t){ t.setAttribute("aria-selected", t===tab? "true": "false");});
+["muban","suji"].forEach(function(name){
+document.getElementById("panel-"+name).hidden = (name!== tab.dataset.tab);
+});
+window.scrollTo(0,0);
+});
+});
+
+/* 段落页签（每个面板内独立） */
+document.querySelectorAll("#panel-muban").forEach(function(panel){
+var ptabs = panel.querySelectorAll(".paratab");
+ptabs.forEach(function(pt){
+pt.addEventListener("click", function(){
+ptabs.forEach(function(t){ t.setAttribute("aria-selected", t===pt? "true": "false");});
+panel.querySelectorAll(".parawrap").forEach(function(w){
+w.hidden = (w.dataset.paraPanel!== pt.dataset.para);
+});
+});
+});
+});
+
+/* 只看英文开关 */
+document.querySelectorAll("[data-enonly]").forEach(function(sw){
+sw.addEventListener("click", function(){
+var on = sw.getAttribute("aria-pressed")!== "true";
+sw.setAttribute("aria-pressed", on? "true": "false");
+sw.closest("div[id^='panel-']").classList.toggle("enonly", on);
+});
+});
+
+/* ============ 速记 ============ */
+var SENTENCES = [
+{ para:"第一段", zh:"如今，人们越来越意识到青年与社会和谐的重要性，XX 在现代中国的发展中起着关键作用。",
+en:"Nowadays, people are increasingly aware of the importance of young people and social harmony, and XX plays a crucial role in their development in modern China.",
+vocab:"increasingly 越来越地 · aware of 意识到 · importance 重要性 · harmony 和谐 · crucial 关键的 · role 作用 · development 发展"},
+{ para:"第一段", zh:"这个话题最近引起了很多关注。",
+en:"This topic has attracted much attention recently.",
+vocab:"topic 话题 · attract 吸引 · attention 注意、关注 · recently 最近"},
+{ para:"第二段", zh:"XX 重要，有三个理由。",
+en:"XX is important for three reasons.",
+vocab:"reasons 理由"},
+{ para:"第二段", zh:"理由一（对自己好）：它能提升我们学习和工作的表现，帮我们在日常生活中取得更好的成绩。",
+en:"First, it can improve our performance in study and work and help us achieve better results in our daily life.",
+vocab:"improve 提高 · performance 表现 · achieve 取得 · results 成果 · daily 日常的"},
+{ para:"第二段", zh:"理由二（对社会好）：它能提高社会生产力，让社会更和谐稳定。",
+en:"Second, it can increase the productivity of society and make our society more harmonious and stable.",
+vocab:"increase 增加 · productivity 生产力 · harmonious 和谐的 · stable 稳定的"},
+{ para:"第二段", zh:"理由三（没它要吃亏）：如果我们认识不到它的重要性，迟早要付出沉重代价。",
+en:"Finally, if we fail to recognize its importance, we will pay a heavy price sooner or later.",
+vocab:"fail to 未能 · recognize 认识到 · heavy price 沉重代价 · sooner or later 迟早"},
+{ para:"第三段", zh:"总之，XX 真的很重要，我们必须尽快采取具体行动来促进它。",
+en:"In short, XX is really important, and we must take concrete action to develop it as soon as possible.",
+vocab:"in short 总之 · concrete 具体的 · action 行动 · develop 促进、发展 · as soon as possible 尽快"},
+{ para:"第三段", zh:"政府应该制定合适的政策，并利用媒体让大家理解它的重要性。",
+en:"The government should make proper policies and use the media to help everyone understand its importance.",
+vocab:"government 政府 · proper 合适的 · policies 政策 · media 媒体"},
+{ para:"第三段", zh:"学校也应该为学生开设公开课。",
+en:"Schools should also provide open courses for students.",
+vocab:"provide 提供 · courses 课程"},
+{ para:"第三段", zh:"行动越早，将来收获越多。",
+en:"The sooner we take action, the more benefits we will get in the future.",
+vocab:"benefits 好处、收益 · future 未来"}
+];
+
+function firstLetters(en){
+return en.split(/\s+/).map(function(tok){
+if(tok === "XX") return "XX";
+var m = tok.match(/[A-Za-z]/);
+if(!m) return tok;
+var tail = /[,.]$/.test(tok)? tok.slice(-1): "";
+return m[0] + tail;
+}).join(" ");
+}
+
+var idx = 0, revealed = false;
+var elStep = document.getElementById("memoStep"),
+elPara = document.getElementById("memoPara"),
+elBar = document.getElementById("memoBar"),
+elZh = document.getElementById("memoZh"),
+elHint = document.getElementById("memoHint"),
+elCov = document.getElementById("memoCovered"),
+elEn = document.getElementById("memoEn"),
+elPrev = document.getElementById("memoPrev"),
+elNext = document.getElementById("memoNext"),
+elNo = document.getElementById("memoNo");
+
+function renderMemo(){
+var s = SENTENCES[idx];
+revealed = false;
+elStep.textContent = "第 " + (idx+1) + " 句 / 共 " + SENTENCES.length + " 句";
+elPara.textContent = s.para;
+elBar.style.width = ((idx+1) / SENTENCES.length * 100) + "%";
+elZh.textContent = s.zh;
+elHint.textContent = firstLetters(s.en);
+document.getElementById("memoVocab").textContent = "生词：" + s.vocab;
+elEn.innerHTML = s.en.replace(/XX/g, '<span class="ph-inline">XX</span>');
+elEn.hidden = true;
+elCov.hidden = false;
+elPrev.disabled = (idx === 0);
+elNext.disabled = (idx === SENTENCES.length - 1);
+elNext.textContent = (idx === SENTENCES.length - 1)? "已是最后一句": "下一句 →";
+elNo.textContent = (idx+1) + " / " + SENTENCES.length;
+}
+document.getElementById("memoAnswer").addEventListener("click", function(){
+revealed =!revealed;
+elEn.hidden =!revealed;
+elCov.hidden = revealed;
+});
+elPrev.addEventListener("click", function(){ if(idx > 0){ idx--; renderMemo();}});
+elNext.addEventListener("click", function(){ if(idx < SENTENCES.length - 1){ idx++; renderMemo();}});
+renderMemo();
+
+/* ============ 默写自查 ============ */
+function tokens(text){
+return text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+}
+var ORIG_TOKENS = tokens(SENTENCES.map(function(s){ return s.en;}).join(" "));
+
+document.getElementById("dictCheck").addEventListener("click", function(){
+var mine = tokens(document.getElementById("dictInput").value);
+var res = document.getElementById("dictResult");
+if(!mine.length){ res.hidden = false; res.textContent = "默写区还是空的，先凭记忆写一遍再对答案。"; return;}
+var j = 0, hit = 0;
+mine.forEach(function(w){
+while(j < ORIG_TOKENS.length && ORIG_TOKENS[j]!== w) j++;
+if(j < ORIG_TOKENS.length){ hit++; j++;}
+});
+var pct = Math.round(hit / ORIG_TOKENS.length * 100);
+res.hidden = false;
+res.textContent = "按顺序对上 " + hit + " / " + ORIG_TOKENS.length + " 个词（" + pct + "%）。"
++ (pct >= 90? "已经背得很稳了，进考场默写一遍模板一就能开写。":
+pct >= 60? "大框架有了，对着下面的原文把漏掉的句子再过一遍。":
+"先回上面一句一句过完，再回来默写。");
+var orig = document.getElementById("dictOrig");
+orig.hidden = false;
+document.getElementById("dictToggle").textContent = "收起原文";
+document.getElementById("dictToggle").setAttribute("aria-expanded", "true");
+});
+document.getElementById("dictToggle").addEventListener("click", function(){
+var orig = document.getElementById("dictOrig");
+var show = orig.hidden;
+orig.hidden =!show;
+this.textContent = show? "收起原文": "看原文";
+this.setAttribute("aria-expanded", show? "true": "false");
+});
+document.getElementById("dictClear").addEventListener("click", function(){
+document.getElementById("dictInput").value = "";
+document.getElementById("dictResult").hidden = true;
+document.getElementById("dictInput").focus();
+});
+})();
+</script>
+</body>
+</html>
