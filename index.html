@@ -188,6 +188,26 @@ border:1.5px solid var(--ink); border-radius:10px; font-weight:700; font-size:15
 .casehead{ font-size:15.5px; font-weight:700; line-height:1.6; margin:0 0 12px;}
 .casetag{ display:inline-block; background:var(--tagbg); color:var(--tagink); font-size:13px; font-weight:800; padding:2px 10px; border-radius:6px; margin-right:8px;}
 .memo-vocab{ font-size:14px; color:var(--sub); line-height:1.6; margin:0 0 4px; min-height:22px;}
+
+/* 点词查义 */
+.w{ text-decoration:underline dotted var(--faint); text-underline-offset:3px; cursor:pointer; border-radius:4px; padding:0 1px;}
+.w.on{ background:var(--tagbg); color:var(--tagink); text-decoration:none;}
+.ph-inline,.dict-orig u.fill{ cursor:pointer;}
+.wordpop{
+position:fixed; left:12px; right:12px; z-index:60;
+bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 12px);
+background:var(--tagbg); color:var(--tagink);
+border-radius:12px; padding:12px 14px;
+display:flex; align-items:flex-start; gap:10px;
+box-shadow:0 8px 28px rgba(0,0,0,.28);
+}
+.wordpop[hidden]{ display:none;}
+.wordpop .wp-word{ font-size:19px; font-weight:700; line-height:1.4; flex:none; max-width:45%; overflow-wrap:anywhere;}
+.wordpop .wp-mean{ font-size:15.5px; line-height:1.55; flex:1; padding-top:2px;}
+.wordpop .wp-close{
+flex:none; background:transparent; border:none; color:inherit;
+font-size:22px; line-height:1; min-width:38px; min-height:38px; margin:-6px -6px -6px 0;
+}
 </style>
 </head>
 <body>
@@ -200,7 +220,7 @@ border:1.5px solid var(--ink); border-radius:10px; font-weight:700; font-size:15
 
 <!-- ============ 万能模板 ============ -->
 <div id="panel-muban">
-<div class="banner">全文就这一套模板：第二、三段和考研大作文图画类「我们版」一字不差，背六级就是复习考研；只有第一段是六级专属。要动的只有 XX 和第一段，怎么改都标在模板里面了。</div>
+<div class="banner">全文就这一套模板：第二、三段和考研大作文图画类「我们版」一字不差，背六级就是复习考研；只有第一段是六级专属。要动的只有 XX 和第一段，怎么改都标在模板里面了。英文单词点一下就能看意思。</div>
 
 <div class="tplbar">
 <span style="font-weight:800;font-size:16px">万能模板 · 全文</span>
@@ -328,7 +348,7 @@ border:1.5px solid var(--ink); border-radius:10px; font-weight:700; font-size:15
 <!-- ============ 速记 ============ -->
 <div id="panel-suji" hidden>
 <div class="banner">一句一句过：先看中文和首字母，自己默念，再点开对答案。
-<span class="small">全篇 8 句：第一段六级专属，第二、三段 7 句就是考研图画类我们版。过完一遍，用下面的默写自查整篇默写。</span></div>
+<span class="small">全篇 8 句：第一段六级专属，第二、三段 7 句就是考研图画类我们版。过完一遍，用下面的默写自查整篇默写。揭晓出来的英文，单词点一下也能看意思。</span></div>
 
 <div class="card">
 <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">
@@ -372,6 +392,13 @@ border:1.5px solid var(--ink); border-radius:10px; font-weight:700; font-size:15
 </div>
 
 </main>
+
+<div class="wordpop" id="wordPop" hidden role="status">
+<span class="wp-word en" id="wpWord"></span>
+<span class="wp-mean" id="wpMean"></span>
+<button class="wp-close" id="wpClose" aria-label="关闭释义">×</button>
+</div>
+
 <script>
 (function(){
 "use strict";
@@ -409,6 +436,153 @@ sw.setAttribute("aria-pressed", on? "true": "false");
 sw.closest("div[id^='panel-']").classList.toggle("enonly", on);
 });
 });
+
+/* ============ 点词查义 ============ */
+var DICT = {
+"a":"一个（不定冠词）","ability":"能力","above":"上面的","act":"行动；采取行动","actively":"积极地",
+"addicted":"沉迷的；上瘾的（be addicted to 对……上瘾）","addition":"另外（in addition 另外；此外）",
+"all":"全部；所有","also":"也；还","an":"一个（不定冠词）","and":"和；并且；然后","answer":"答案",
+"are":"是（be 动词）","as":"正如；作为","attention":"注意；关注","aware":"意识到的（be aware of 意识到）",
+"awareness":"意识；观念","balance":"平衡","be":"是；成为","become":"变成；成为","before":"在……之前；先于",
+"behind":"在……背后","being":"处于（being equal 其他条件都相同）","benefit":"使受益；好处","besides":"此外；而且",
+"between":"在……之间","bring":"带来","build":"建设；建造","by":"通过；被（by contrast 相反地）","can":"能；可以",
+"challenges":"挑战（challenge 的复数）","china":"中国","choice":"选择","clear":"明显的；清楚的",
+"come":"来（in the days to come 在未来的日子里）","comes":"到来；出现（come 的第三人称单数）","common":"普遍的；常见的",
+"conclusion":"结论（in conclusion 总之）","conditions":"条件（condition 的复数）","contrast":"对比（by contrast 相反地）",
+"continue":"继续；持续","crucial":"关键的；至关重要的","days":"日子；天（day 的复数）",
+"decides":"决定（decide 的第三人称单数）","decreased":"下降了；减少了","deep":"深的；深远的",
+"delay":"拖延（without delay 毫不拖延）","deny":"否认","deserves":"值得；应得（deserve 的第三人称单数）",
+"development":"发展","diversity":"多样性；多样化","driving":"驱动的（driving force 驱动力）","due":"应有的；适当的",
+"economic":"经济的","economy":"经济","effective":"有效的","else":"其他的；别的（everything else 其他一切）",
+"equal":"相同的；平等的","everyone":"每个人；大家","everything":"一切事物","exist":"存在",
+"exists":"存在（exist 的第三人称单数）","face":"面对","failure":"失败","few":"很少（few would deny 很少有人会否认）",
+"fields":"领域（field 的复数）","figures":"数字；数据（figure 的复数）","find":"发现；觉得（find it hard to 觉得难以……）",
+"first":"第一；首先","following":"以下的；接下来的","for":"为了；对于","force":"力量（driving force 驱动力）",
+"from":"从；来自","future":"未来；将来","generation":"一代人","government":"政府","graph":"图表",
+"grow":"变得；生长（grow stronger 变得更强）","growing":"日益增长的；不断发展的","harmony":"和谐",
+"hard":"困难的；难以","has":"有（have 的第三人称单数）","have":"有","heavy":"沉重的（pay a heavy price 付出沉重代价）",
+"helps":"帮助（help 的第三人称单数）","heart":"心","how":"怎样；多么","idea":"想法；理念",
+"ideas":"想法；观念（idea 的复数）","illustrated":"被表明的（as is illustrated 如图所示）","importance":"重要性",
+"important":"重要的","in":"在……里；在……中","increased":"上升了；增加了","increasingly":"越来越地",
+"influence":"影响","innovation":"创新；革新","interests":"兴趣（interest 的复数）","introduce":"出台；引入；推出",
+"is":"是","it":"它","its":"它的","keep":"保持（keep up with 跟上）","keeping":"保持（keep 的动名词形式）",
+"key":"关键；钥匙","kind":"种类；类型（the kind of ……的样子）","later":"后来；迟（sooner or later 迟早）",
+"make":"做；使","makes":"使；让（make 的第三人称单数）","making":"作出；进行（make 的动名词形式）",
+"measures":"措施（measure 的复数）","media":"媒体","million":"百万","modern":"现代的",
+"more":"更；更多（what's more 此外；而且）","must":"必须","mutual":"相互的；彼此的","my":"我的（in my view 在我看来）",
+"new":"新的","not":"不；没有","nowadays":"如今；现在","number":"数量；数字","of":"……的；关于",
+"often":"往往；经常","on":"在……上；关于","one":"一个；一（a common one 一种普遍现象）",
+"opinion":"看法；意见（in my opinion 在我看来）","opportunities":"机会（opportunity 的复数）","or":"或者",
+"other":"其他的","others":"其他人","our":"我们的","pay":"付出；支付","people":"人们；人民",
+"percentage":"百分比；百分率","plays":"起（play 的第三人称单数；play a role 起作用）",
+"point":"指向；要点（point to 指向）","points":"要点（point 的复数）","policies":"政策（policy 的复数）",
+"population":"人口","possible":"可能的","practice":"做法；实践","preferences":"偏好；偏爱（preference 的复数）",
+"price":"代价；价格","progress":"进步；进展","proper":"合适的；恰当的","pulse":"脉搏（keep up with the pulse 跟上脉搏、跟上形势）",
+"real":"真正的；真实的","realizes":"意识到（realize 的第三人称单数）","reason":"原因；理由",
+"reasonably":"合理地；适度地","reasons":"原因（reason 的复数）","respect":"尊重",
+"responsibility":"责任（a sense of responsibility 责任感）","role":"作用；角色（play a role 起作用）",
+"root":"根（take root 扎根）","seen":"被看出（see 的过去分词；can be seen 可以看出）","sense":"感觉（a sense of ……感）",
+"shape":"塑造；形成","shift":"转变；变化","short":"短的（in short 总之；简言之）","should":"应该；应当",
+"social":"社会的","society":"社会","so":"所以；如此（so that 以便；为了）","specific":"具体的（to be specific 具体来说）",
+"spread":"传播；扩散","strength":"实力；力量","stronger":"更强的；更强大的","success":"成功","such":"这样的；如此的",
+"take":"采取；拿（take root 扎根）","taken":"被采取（take 的过去分词）","takes":"采取；扎（take 的第三人称单数）",
+"technology":"科技；技术","that":"那；那个（引导从句用）","the":"这；那（定冠词，一般不译）","their":"他们的；它们的",
+"this":"这；这个","time":"时间；时候","to":"到；向；去","today":"今天；当今","trend":"趋势；倾向",
+"truly":"真正地；确实","trust":"信任","understanding":"理解","up":"向上（keep up with 跟上）",
+"urban":"城市的；城镇的","us":"我们（宾格）","use":"使用；利用","values":"价值观（value 的复数）",
+"very":"非常；很","view":"看法；观点（in my view 在我看来）","virtue":"美德；优秀品质",
+"way":"方式；方法（in this way 这样一来）","we":"我们","what":"什么","whatever":"无论什么；任何……都",
+"who":"谁；……的人","whole":"整个的；全部的","widespread":"普遍的；广泛的","will":"将；会",
+"with":"和；带着；具有","without":"没有；无","would":"会；将要","writing":"写作；书写",
+"years":"年（year 的复数）","yes":"是的；对","young":"年轻的",
+"today's":"今天的；当今的","china's":"中国的","people's":"人们的","everyone's":"每个人的","what's":"是（what is 的缩写）",
+"decide":"决定","decrease":"下降；减少","deserve":"值得；应得","increase":"上升；增加",
+"may":"可能；可以","sooner":"更早；较早（sooner or later 迟早）","they":"他们；它们"
+};
+
+function lookupWord(raw){
+var w = raw.toLowerCase().replace(/’/g, "'");
+if(DICT[w]) return DICT[w];
+var b = w.replace(/'s$/, "");
+if(DICT[b]) return DICT[b];
+var cands = [];
+if(/ies$/.test(b)) cands.push(b.slice(0, -3) + "y");
+if(/es$/.test(b)) cands.push(b.slice(0, -2));
+if(/s$/.test(b)) cands.push(b.slice(0, -1));
+if(/ing$/.test(b)){ cands.push(b.slice(0, -3)); cands.push(b.slice(0, -3) + "e");}
+if(/ed$/.test(b)){ cands.push(b.slice(0, -2)); cands.push(b.slice(0, -1));}
+for(var i = 0; i < cands.length; i++){ if(DICT[cands[i]]) return DICT[cands[i]];}
+return null;
+}
+
+function wrapWords(root){
+Array.prototype.slice.call(root.childNodes).forEach(function(node){
+if(node.nodeType === 3){
+var text = node.nodeValue;
+if(!/[A-Za-z]/.test(text)) return;
+var frag = document.createDocumentFragment();
+var last = 0, changed = false, m;
+var re = /[A-Za-z]+(?:['’][A-Za-z]+)?/g;
+while((m = re.exec(text))){
+var tok = m[0];
+if(tok === "XX") continue;
+if(tok.length === 1 && tok !== "a") continue;
+changed = true;
+if(m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+var s = document.createElement("span");
+s.className = "w";
+s.textContent = tok;
+frag.appendChild(s);
+last = m.index + tok.length;
+}
+if(!changed) return;
+if(last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+root.replaceChild(frag, node);
+} else if(node.nodeType === 1){
+if(node.classList.contains("ph-inline") || node.classList.contains("fill") || node.classList.contains("w")) return;
+wrapWords(node);
+}
+});
+}
+
+var wordPop = document.getElementById("wordPop"),
+wpWord = document.getElementById("wpWord"),
+wpMean = document.getElementById("wpMean"),
+lastWordEl = null;
+
+function hideWordPop(){
+wordPop.hidden = true;
+if(lastWordEl){ lastWordEl.classList.remove("on"); lastWordEl = null;}
+}
+function showWordPop(wordText, meanText, el){
+wpWord.textContent = wordText;
+wpMean.textContent = meanText;
+wordPop.hidden = false;
+if(lastWordEl) lastWordEl.classList.remove("on");
+lastWordEl = el || null;
+if(lastWordEl) lastWordEl.classList.add("on");
+}
+
+document.addEventListener("click", function(e){
+var t = e.target;
+if(!t.closest){ hideWordPop(); return;}
+if(t.closest("#wpClose")){ hideWordPop(); return;}
+var w = t.closest(".w");
+if(w){
+var mean = lookupWord(w.textContent);
+showWordPop(w.textContent, mean || "这个词的意思看这句下面的中文翻译即可。", w);
+return;
+}
+var ph = t.closest(".ph-inline, .fill");
+if(ph){
+showWordPop(ph.textContent.replace(/\s+/g, " ").trim(), "这是要按题目填的部分，具体填什么看这张卡下面的标注。", null);
+return;
+}
+if(t.closest("#wordPop")) return;
+hideWordPop();
+});
+
+document.querySelectorAll("#panel-muban .sent, .dict-orig p.body").forEach(wrapWords);
 
 /* ============ 速记 ============ */
 var SENTENCES = [
@@ -463,6 +637,7 @@ elNo = document.getElementById("memoNo");
 function renderMemo(){
 var s = SENTENCES[idx];
 revealed = false;
+hideWordPop();
 elStep.textContent = "第 " + (idx+1) + " 句 / 共 " + SENTENCES.length + " 句";
 elPara.textContent = s.para;
 elBar.style.width = ((idx+1) / SENTENCES.length * 100) + "%";
@@ -470,6 +645,7 @@ elZh.textContent = s.zh;
 elHint.textContent = firstLetters(s.en);
 document.getElementById("memoVocab").textContent = "生词：" + s.vocab;
 elEn.innerHTML = s.en.replace(/XX/g, '<span class="ph-inline">XX</span>');
+wrapWords(elEn);
 elEn.hidden = true;
 elCov.hidden = false;
 elPrev.disabled = (idx === 0);
@@ -477,7 +653,8 @@ elNext.disabled = (idx === SENTENCES.length - 1);
 elNext.textContent = (idx === SENTENCES.length - 1)? "已是最后一句": "下一句 →";
 elNo.textContent = (idx+1) + " / " + SENTENCES.length;
 }
-document.getElementById("memoAnswer").addEventListener("click", function(){
+document.getElementById("memoAnswer").addEventListener("click", function(e){
+if(e.target.closest && e.target.closest(".w, .ph-inline")) return;
 revealed =!revealed;
 elEn.hidden =!revealed;
 elCov.hidden = revealed;
